@@ -1,75 +1,34 @@
-# Trabalho prático 2026/II — SimES: simulador de E/S e de sistema de arquivos
+# SimES: simulador de E/S e de sistema de arquivos
 
-Sistemas Operacionais · PUCRS · Prof. Filipo Novo Mór · [filipomor.com](https://filipomor.com)
+Trabalho prático de Sistemas Operacionais (PUCRS, 2026/II), do professor Filipo Novo Mór.
+Feito por **Giovanni Schardong** e **Ana Schmitt**.
 
-O enunciado completo (escopo, regras, entrega e avaliação) é distribuído pelo professor.
-Este README explica como usar o código.
+Este README explica como rodar o nosso código e onde está cada coisa. O enunciado completo
+(escopo, regras e avaliação) é o que o professor distribuiu na disciplina.
 
-**Entrega: 26/11/2026, até 23h59.** Cada integrante envia o relatório final no Moodle; o código
-fica no repositório público do grupo, citado no relatório.
+## O que fizemos
 
-## Requisitos
+Implementamos o núcleo do SimES:
 
-- Python 3.8 ou superior, só a biblioteca padrão. Nada exige administrador.
+- **Subsistema de E/S:** escalonadores SSTF e SCAN, e o custo de CPU por polling e por interrupção.
+- **Sistema de arquivos:** resolução de caminhos, `mkdir`, `create`, `open`, `read`, `write`,
+  `seek`, `close` e `unlink`, com tabelas de arquivos abertos e liberação tardia de arquivos
+  removidos que ainda estão abertos.
+- **Experimentos X1 a X5**, rodados com as cargas oficiais.
+
+Os módulos opcionais (M1 a M6), a integração e o bônus ficaram de fora. Por isso, no comando de
+experimentos, X6 a X13 aparecem como `nao_implementado` em `resultados/experimentos.csv`.
+Isso é esperado.
+
+## O que precisa estar instalado
+
+- Python 3.8 ou superior. Usamos só a biblioteca padrão, então não precisa de administrador.
 - Opcional: `matplotlib`, para gerar os gráficos (`pip install --user matplotlib`).
-- No Windows, troquem `python3` por `py` em todos os comandos.
+- No Windows, é só trocar `python3` por `py` nos comandos.
 
-## Primeiros passos
+## Como rodar
 
-1. No GitHub (ou outro serviço), criem um repositório **público** novo, vazio, só para este trabalho.
-2. Clonem esse repositório e copiem para dentro dele o conteúdo desta pasta:
-
-```bash
-cd Aulas_SisOp && git pull && cd ..                     # atualiza o repositório da disciplina
-git clone https://github.com/<usuario>/<repositorio>.git
-cp -r Aulas_SisOp/Trabalho_IO_2026II/. <repositorio>/   # o "/." copia também o .gitignore
-cd <repositorio>
-git add . && git commit -m "Esqueleto do SimES" && git push
-python3 executar.py testes                              # os testes do núcleo falham até vocês implementarem
-```
-
-## Estrutura
-
-| Caminho | Conteúdo | Vocês alteram? |
-|---|---|---|
-| `simes/parametros.py` | Parâmetros fixos do modelo (disco, CPU, cache) | Não |
-| `simes/disco.py` | Modelo do disco rígido; `DiscoFlash` (bônus) | Só o bônus |
-| `simes/es/escalonadores.py` | FCFS pronto; SSTF e SCAN (núcleo); C-SCAN, LOOK, C-LOOK, DEADLINE (M2) | Sim |
-| `simes/es/cpu.py` | Custo de CPU: polling e interrupção (núcleo); DMA (M3) | Sim |
-| `simes/es/cache.py` | Cache LRU e FIFO (M1) | Sim |
-| `simes/es/buffering.py` | Buffer simples, duplo e circular (M3) | Sim |
-| `simes/es/simulador.py` | Simulador de E/S por eventos | Não |
-| `simes/arquivos/sistema.py` | Sistema de arquivos: núcleo, links (M4), proteção e travas (M5) | Sim |
-| `simes/arquivos/alocacao.py` | Contígua pronta; encadeada, FAT e indexada (M6) | Sim |
-| `simes/arquivos/estruturas.py`, `camada_bloco.py`, `simulador.py` | FCB, tabelas, acesso a blocos, simulador | Não |
-| `simes/integracao.py` | Integração ponta a ponta (grupos de 4) | Sim |
-| `cargas/` | Cargas padronizadas | Não |
-| `experimentos.py` | Experimentos X1 a X13 | Não |
-| `graficos.py` | Gráficos padrão | Podem acrescentar |
-| `testes/` | Testes automáticos | Podem acrescentar |
-| `RELATORIO.md`, `grupo.json` | Modelo do relatório final e dados do grupo | Preencham |
-| `ferramentas/validar_entrega.py` | Confere a entrega | Não |
-
-Os pontos a implementar estão marcados com `TODO` e lançam `NotImplementedError` até serem
-implementados. As regras de cada um (inclusive as regras de custo do sistema de arquivos)
-estão nos comentários do próprio arquivo.
-
-## Comandos
-
-```bash
-python3 executar.py testes
-python3 executar.py es --carga cargas/es_aleatoria.txt --escalonador SSTF
-python3 executar.py es --carga cargas/es_reuso.txt --cache LRU --capacidade 512 --escrita write-back --queda 12000
-python3 executar.py arquivos --carga cargas/fs_compilador.txt
-python3 executar.py arquivos --carga cargas/fs_alocacao.txt --alocador indexada --blocos 20000
-python3 executar.py buffering --buffers 2 --producao 2 --consumo 8
-python3 executar.py experimentos           # roda X1 a X13 e grava resultados/
-python3 graficos.py                        # gera graficos/ a partir de resultados/
-python3 ferramentas/validar_entrega.py     # confere a entrega
-```
-
-Para o **núcleo individual**, executem nesta ordem após ler o registro de hipóteses
-em `HIPOTESES_PREVIAS.md`:
+Para reproduzir tudo, na pasta do projeto:
 
 ```bash
 python3 executar.py testes
@@ -78,34 +37,59 @@ python3 graficos.py
 python3 ferramentas/validar_entrega.py
 ```
 
-Nesta execução em macOS, o `python3` padrão tinha o simulador, mas não o matplotlib.
-Os gráficos oficiais foram gerados pelo Python do sistema com:
+Os testes devem terminar com `OK`. Dos 31 testes, 10 são pulados porque pertencem aos módulos
+opcionais. Os CSVs vão para `resultados/` e os gráficos para `graficos/`.
+
+Uma observação sobre os gráficos: no macOS em que rodamos, o `python3` padrão tinha o simulador,
+mas não o matplotlib. Por isso geramos os gráficos oficiais com o Python do sistema:
 
 ```bash
 /usr/bin/python3 graficos.py
 ```
 
-Em outro ambiente, use qualquer Python 3.8+ com matplotlib instalado, conforme o
-comando `python3 graficos.py` acima. Os CSVs ficam em `resultados/`, os PNGs em
-`graficos/`, o relatório em `RELATORIO.md` e as hipóteses originais em
-`HIPOTESES_PREVIAS.md`. Os testes adicionais ficam em `testes/test_nucleo_adicional.py`.
-O comando de experimentos também lista X6–X13 como não implementados; isso é esperado
-para o escopo individual. O validador só ficará sem erros depois de informar o link
-do repositório público em `grupo.json` e `RELATORIO.md`.
+Em outro computador, qualquer Python 3.8+ com matplotlib instalado resolve.
 
-Depois de informar o link, o PDF pode ser exportado com a ferramenta opcional
-`ferramentas/exportar_relatorio.py` (requer `reportlab`, instalado separadamente):
+O validador só deixa de reclamar depois que o link do repositório for colocado em `grupo.json`
+e em `RELATORIO.md`.
+
+### Outros comandos úteis
 
 ```bash
-python3 ferramentas/exportar_relatorio.py RELATORIO_FINAL.pdf
+python3 executar.py es --carga cargas/es_aleatoria.txt --escalonador SSTF
+python3 executar.py es --carga cargas/es_reuso.txt --cache LRU --capacidade 512 --escrita write-back --queda 12000
+python3 executar.py arquivos --carga cargas/fs_compilador.txt
+python3 executar.py arquivos --carga cargas/fs_alocacao.txt --alocador indexada --blocos 20000
+python3 executar.py buffering --buffers 2 --producao 2 --consumo 8
 ```
 
-Confiram visualmente o PDF e seus links antes de enviá-lo ao Moodle. O arquivo
-`RELATORIO_RASCUNHO.pdf` é apenas a prévia local sem o link do repositório e está
-excluído do Git.
+Alguns desses comandos usam módulos opcionais que não implementamos (cache, buffering e
+alocadores além do contíguo), então podem falhar com `NotImplementedError`.
 
-Os experimentos de módulos não implementados aparecem como `nao_implementado` em
-`resultados/experimentos.csv`; isso é esperado para os módulos que o grupo não escolheu.
+## Onde está cada coisa
+
+| Caminho | O que tem | Mexemos? |
+|---|---|---|
+| `simes/parametros.py` | Parâmetros fixos do modelo (disco, CPU, cache) | Não |
+| `simes/disco.py` | Modelo do disco rígido (e `DiscoFlash`, do bônus) | Não |
+| `simes/es/escalonadores.py` | FCFS (pronto), SSTF e SCAN (nossos); C-SCAN, LOOK, C-LOOK e DEADLINE (M2) | Sim |
+| `simes/es/cpu.py` | Custo de CPU: polling e interrupção (nossos); DMA (M3) | Sim |
+| `simes/es/cache.py` | Cache LRU e FIFO (M1) | Não |
+| `simes/es/buffering.py` | Buffer simples, duplo e circular (M3) | Não |
+| `simes/es/simulador.py` | Simulador de E/S por eventos | Não |
+| `simes/arquivos/sistema.py` | Sistema de arquivos (núcleo); links (M4), proteção e travas (M5) | Sim |
+| `simes/arquivos/alocacao.py` | Alocação contígua (pronta); encadeada, FAT e indexada (M6) | Não |
+| `simes/arquivos/estruturas.py`, `camada_bloco.py`, `simulador.py` | FCB, tabelas, acesso a blocos, simulador | Não |
+| `simes/integracao.py` | Integração ponta a ponta (grupos de 4) | Não |
+| `cargas/` | Cargas padronizadas | Não |
+| `experimentos.py` | Experimentos X1 a X13 | Não |
+| `graficos.py` | Gráficos padrão | Não |
+| `testes/` | Testes automáticos; os nossos estão em `testes/test_nucleo_adicional.py` | Sim |
+| `HIPOTESES_PREVIAS.md` | Hipóteses que escrevemos antes de rodar os experimentos | Sim |
+| `RELATORIO.md`, `grupo.json` | Relatório final e dados do grupo | Sim |
+| `ferramentas/validar_entrega.py` | Confere a entrega | Não |
+
+Os pontos a implementar estavam marcados com `TODO` e lançavam `NotImplementedError`. As regras de
+cada parte, inclusive as de custo do sistema de arquivos, estão nos comentários dos próprios arquivos.
 
 ## Experimentos
 
@@ -125,28 +109,4 @@ Os experimentos de módulos não implementados aparecem como `nao_implementado` 
 | X12 | integração | Cargas de arquivos passando pela cache e pelo escalonador |
 | X13 | bônus | Armazenamento flash × disco rígido |
 
-## Entrega (até 26/11/2026, 23h59)
-
-1. Rodem `python3 executar.py experimentos` e `python3 graficos.py`, e façam commit também de
-   `resultados/` e `graficos/`: o relatório cita esses arquivos como evidência.
-2. Preencham `grupo.json` (nomes completos, link do repositório, módulos escolhidos) e
-   `RELATORIO.md` (no topo: o nome completo de TODOS os integrantes e o link do repositório).
-3. Rodem `python3 ferramentas/validar_entrega.py` até não haver erros, e deem `git push`.
-4. Confiram que o repositório é público: abram o link numa janela anônima do navegador.
-5. Exportem o relatório para PDF (por exemplo: abram o `RELATORIO.md` no GitHub e usem
-   Imprimir → Salvar como PDF).
-6. **Cada integrante** envia o PDF do relatório no Moodle. Só o relatório é enviado; código,
-   resultados e gráficos ficam no repositório.
-
-O professor considera o repositório no estado em que estava no prazo de entrega; commits
-posteriores podem ser desconsiderados.
-
-## Dados sensíveis
-
-O repositório é público. **Não incluam** matrícula, e-mail, telefone, CPF ou outros dados
-pessoais; senhas, tokens ou chaves de API; arquivos `.env` ou de configuração pessoal. Os nomes
-dos integrantes aparecem no relatório e no `grupo.json`; nada além disso.
-
-O validador procura alguns desses padrões, mas a responsabilidade é do grupo. Se algo sensível
-for parar num commit, apagar o arquivo depois não basta: ele continua no histórico do git.
-Troquem a senha ou o token imediatamente e, se for o caso, recriem o repositório.
+Nós rodamos X1 a X5. Os demais dependem dos módulos que não fizemos.
