@@ -3,9 +3,6 @@
 Trabalho prático de Sistemas Operacionais (PUCRS, 2026/II), do professor Filipo Novo Mór.
 Feito por **Giovanni Schardong** e **Ana Schmitt**.
 
-Este README explica como rodar o nosso código e onde está cada coisa. O enunciado completo
-(escopo, regras e avaliação) é o que o professor distribuiu na disciplina.
-
 ## O que fizemos
 
 Implementamos o núcleo do SimES:
